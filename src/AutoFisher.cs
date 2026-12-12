@@ -36,6 +36,7 @@ namespace SilksongFishing
         internal ConfigEntry<KeyboardShortcut> ToggleKey;
         internal ConfigEntry<CastPower> Power;
         internal ConfigEntry<bool> PickUp;
+        internal FishAtlas Atlas;
 
         private Phase phase = Phase.Off;
         private float timer;          // 本阶段已用的游戏时间
@@ -88,13 +89,16 @@ namespace SilksongFishing
 
         private void OnDisable() { VirtualInput.End(); }
 
+        /// <summary>打开图鉴前调用：正在钓就停下。</summary>
+        internal void StopForAtlas() { if (On) Stop("打开图鉴"); }
+
         // ---------------------------------------------------------------- 开关
 
         private void TryStart()
         {
             var hero = Hero;
             var gm = GameManager.SilentInstance;
-            if (!hero || !gm || gm.isPaused || PlayerData.instance.isInventoryOpen) return;
+            if (!hero || !gm || gm.isPaused || PlayerData.instance.isInventoryOpen || Atlas.Busy) return;
 
             var tool = ToolItemManager.GetToolByName("Linecaster");
             if (!tool || !ToolItemManager.GetAttackToolBinding(tool).HasValue)
@@ -431,7 +435,7 @@ namespace SilksongFishing
         }
 
         /// <summary>用游戏自带的左下角提示条显示，图标是投线器。</summary>
-        private void Message(string text)
+        internal static void Message(string text)
         {
             var tool = ToolItemManager.GetToolByName("Linecaster");
             var msg = new UIMsgDisplay();
