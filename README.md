@@ -29,7 +29,7 @@
 需要 Windows 版游戏（在 1.1.33339 上开发）和 [BepInEx 5](https://github.com/BepInEx/BepInEx/releases)（x64，在 5.4.23.2 上开发）。
 
 1. 把 BepInEx 解压到游戏根目录，启动一次游戏再退出。
-2. 把 `SilksongFishing.dll` 放进 `BepInEx\plugins\SilksongFishing\`。
+2. 到 [Releases](https://github.com/Ayin-cc/silksong-fishing/releases) 下载 `SilksongFishing-版本号.zip`，解压到游戏根目录（有 `Hollow Knight Silksong.exe` 的文件夹）。DLL 会落在 `BepInEx\plugins\SilksongFishing\` 里。
 3. 启动游戏。
 
 卸载时删除 `BepInEx\plugins\SilksongFishing` 文件夹即可。插件不直接改写存档；钓到的鱼由游戏照常保存。
