@@ -141,7 +141,33 @@ namespace SilksongFishing
             board.UpdateList(this);
             board.OpenBoard();
             Tint();
+            StartCoroutine(EnsureVisible());
             if (SaveShot.Value) StartCoroutine(Shot());
+        }
+
+        /// <summary>展板靠打开动画把透明度从 0 拉到 1。动画没起作用时直接显示，并记下原因。</summary>
+        private IEnumerator EnsureVisible()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            if (!open || closing || !board) yield break;
+            var group = board.GetComponent<NestedFadeGroupBase>();
+            if (!group || group.AlphaSelf > 0.9f) yield break;
+            Log.LogWarning("打开动画没有生效，直接显示。" + State());
+            var animator = board.GetComponent<Animator>();
+            if (animator) animator.enabled = false;
+            group.AlphaSelf = 1f;
+        }
+
+        private string State()
+        {
+            var group = board.GetComponent<NestedFadeGroupBase>();
+            var animator = board.GetComponent<Animator>();
+            var sprites = board.GetComponentsInChildren<SpriteRenderer>();
+            var cam = GameCameras.instance.hudCamera;
+            return string.Format("动画 {0}，透明度 {1:F2}，图片 {2} 张（缺 {3}），图层 {4}，镜头 {5} 开 {6} 掩码 {7}，位置 {8}",
+                animator && animator.runtimeAnimatorController, group ? group.AlphaSelf : -1f,
+                sprites.Length, sprites.Count(x => !x.sprite), board.gameObject.layer,
+                cam.transform.position, cam.isActiveAndEnabled, cam.cullingMask, board.transform.position);
         }
 
         private void Close()
@@ -239,6 +265,7 @@ namespace SilksongFishing
             string path = Path.Combine(Path.GetDirectoryName(typeof(FishAtlas).Assembly.Location), "atlas.png");
             ScreenCapture.CaptureScreenshot(path);
             Log.LogInfo(string.Format("截图已保存：{0}；说明字号 {1:F2}，高 {2:F2}", path, descText.fontSize, descText.preferredHeight));
+            Log.LogInfo("展板状态：" + State());
         }
 
         // ---------------------------------------------------------------- 内容
@@ -319,10 +346,13 @@ namespace SilksongFishing
             bool ok = load.IsDone && load.OperationException == null;
             if (ok)
             {
-                // 多持有一份引用：卸载场景后，展板用到的图集和字体仍留在内存里
-                Addressables.ResourceManager.Acquire(load);
+                // 卸载场景会释放两次引用（场景已卸载事件一次，卸载操作完成一次）。一旦归零，
+                // 展板还在用的动画和图集会被强制销毁，界面变成全透明。所以多持几份，一直留到退出游戏。
+                for (int i = 0; i < 4; i++) Addressables.ResourceManager.Acquire(load);
                 var unload = Addressables.UnloadSceneAsync(load);
                 while (!unload.IsDone) yield return null;
+                yield return null;
+                Log.LogInfo("展板素材引用：" + (load.IsValid() ? "有效" : "已失效"));
             }
             else Log.LogError("加载展板失败：" + load.OperationException);
 

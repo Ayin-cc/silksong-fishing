@@ -6,6 +6,7 @@
 - `pwsh -File build.ps1`：编译到 `bin/` 并核对所有成员引用、以及 `AccessTools` 按名字取的私有成员，在当前游戏版本里都存在。
 - `pwsh -File build.ps1 -Install`：再复制到游戏的 `BepInEx\plugins\SilksongFishing`。插件只在游戏启动时加载，装完要重启游戏；游戏开着也能装（旧 DLL 改名为 `.old`）。
 - 编译器是系统自带的 csc，**只支持 C# 5**：没有 `?.`、`$""`、ref 返回；私有字段用 `AccessTools.Field`。
+- 游戏不在默认位置时加 `-Game <目录>`。
 - 没有自动化测试。实际效果只能进游戏看，日志在 `BepInEx\LogOutput.log`，搜 `Silksong Fishing`。
 
 ## 结构
@@ -26,7 +27,7 @@
 
 ## 图鉴界面
 - 用游戏自己的收藏展板 `CollectionViewBoard`，不另画素材；名称、描述、图标在运行时从游戏读取。
-- 展板没有独立预制体。第一次打开时附加加载 `Scenes/Belltown_Room_Spare`，在其他物体的 `Start` 之前停用它们，取出展板后卸载场景；要多持有一份场景句柄，否则图集会被一起释放。
+- 展板没有独立预制体。第一次打开时附加加载 `Scenes/Belltown_Room_Spare`，在其他物体的 `Start` 之前停用它们，取出展板后卸载场景；卸载会释放**两次**引用，归零后动画和图集被强制销毁、整块展板全透明，所以要多持几份场景句柄。
 - 看图鉴时游戏**不暂停**。不要用 `GameManager.SetIsInventoryOpen`：它把 `timeScale` 设为 0，而展板的开合用 `WaitForSeconds`，会永远关不掉。用 `HeroController.AddInputBlocker` 加 `PlayerData.disablePause`。
 - 新增界面文字前，确认字在 `perpetua_tmpro` 或 `chinese_body` 字库里（`tools/font.ps1`），不要用 →★●◆ 这类符号。
 - 配置"图鉴 / 保存截图"打开后，每次打开图鉴都会把画面存到插件目录的 `atlas.png`，用来检查版面。

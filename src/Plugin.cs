@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SilksongFishing
 {
-    [BepInPlugin("local.SilksongFishing", "Silksong Fishing", "0.2.0")]
+    [BepInPlugin("local.SilksongFishing", "Silksong Fishing", "0.2.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         private void Awake()

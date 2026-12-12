@@ -1,8 +1,9 @@
-﻿# 编译并核对引用；-Install 同时复制到游戏的 BepInEx\plugins\SilksongFishing
-param([switch]$Install)
+﻿# 编译并核对引用；-Install 同时复制到游戏的 BepInEx\plugins\SilksongFishing；-Game 指定游戏目录
+param([switch]$Install,[string]$Game='C:\Game\steam\steamapps\common\Hollow Knight Silksong')
 $ErrorActionPreference='Stop'
-$g='C:\Game\steam\steamapps\common\Hollow Knight Silksong'; $m="$g\Hollow Knight Silksong_Data\Managed"; $core="$g\BepInEx\core"
-$refs=@('mscorlib','netstandard','System','System.Core','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','UnityEngine.UIModule','UnityEngine.TextRenderingModule','UnityEngine.ScreenCaptureModule','Unity.Addressables','Unity.ResourceManager','Assembly-CSharp','PlayMaker','TeamCherry.SharedUtils','TeamCherry.Localization','TeamCherry.NestedFadeGroup','Unity.TextMeshPro'|%{"$m\$_.dll"})+"$core\BepInEx.dll","$core\0Harmony.dll"
+$g=$Game.TrimEnd('\'); if(!(Test-Path "$g\BepInEx\core")){ throw "没找到装好 BepInEx 的游戏：$g" }
+$m="$g\Hollow Knight Silksong_Data\Managed"; $core="$g\BepInEx\core"
+$refs=@('mscorlib','netstandard','System','System.Core','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','UnityEngine.UIModule','UnityEngine.TextRenderingModule','UnityEngine.AnimationModule','UnityEngine.ScreenCaptureModule','Unity.Addressables','Unity.ResourceManager','Assembly-CSharp','PlayMaker','TeamCherry.SharedUtils','TeamCherry.Localization','TeamCherry.NestedFadeGroup','Unity.TextMeshPro'|%{"$m\$_.dll"})+"$core\BepInEx.dll","$core\0Harmony.dll"
 New-Item -ItemType Directory -Force "$PSScriptRoot\bin"|Out-Null
 $out="$PSScriptRoot\bin\SilksongFishing.dll"
 & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /noconfig /nostdlib /optimize+ /warn:3 /codepage:65001 /utf8output /target:library "/resource:$PSScriptRoot\data\atlas.tsv,atlas.tsv" "/out:$out" ($refs|%{"/r:$_"}) (Get-ChildItem "$PSScriptRoot\src\*.cs").FullName
