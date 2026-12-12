@@ -1,0 +1,7 @@
+bin/
+tools/out/
+tools/lang/
+tools/save/
+__pycache__/
+*.dll
+*.il
