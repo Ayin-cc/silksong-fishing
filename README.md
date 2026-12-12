@@ -4,6 +4,8 @@
 
 > A BepInEx 5 plugin for *Hollow Knight: Silksong* (Sea of Sorrow DLC): auto-fishing (F7) and an in-game atlas of all 60 fish (F8) showing where to catch them, odds, lures and charm effects. The plugin's own text is in Chinese only.
 
+<p align="center"><img src="docs/atlas.png" alt="图鉴界面：左侧是鱼的图标，右侧是选中鱼的描述、鱼饵、难度和出没地点" width="700"></p>
+
 ## 功能
 
 ### 自动钓鱼（F7）
@@ -87,4 +89,4 @@ pwsh -File build.ps1 -Game "D:\SteamLibrary\steamapps\common\Hollow Knight Silks
 
 ## 声明
 
-非官方的玩家作品，与 Team Cherry 无关。仓库不含游戏的图片、音频或程序文件；图标、名称和描述都在运行时从你自己的游戏里读取。
+非官方的玩家作品，与 Team Cherry 无关。插件和仓库不附带游戏的图片、音频或程序文件，图标、名称和描述都在运行时从你自己的游戏里读取；上面的界面截图取自游戏画面，其中的美术版权归 Team Cherry 所有。
